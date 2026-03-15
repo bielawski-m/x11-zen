@@ -13,6 +13,7 @@
     "windows": [
       {
         "title": "x11-zen",
+        "create": false,
         "width": 800,
         "height": 600
       }
