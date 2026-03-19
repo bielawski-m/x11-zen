@@ -6,6 +6,8 @@
 
 pub fn open_gui(app: tauri::AppHandle, name: &str) {}
 
+// if window killed and user hasn't pressed button then kill app
+
 // pub fn create_window(app: tauri::AppHandle, name: &str) {
 //     tauri::Builder::default()
 //         .invoke_handler(tauri::generate_handler![greet])
