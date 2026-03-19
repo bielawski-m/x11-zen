@@ -5,6 +5,9 @@ pub fn run() {
     wait_for_window("firefox");
 }
 
+//TODO: vector of object which has internal string boolean where its window id then whether its blocked or not
+// -> this is changed synchronously then after you go into an async thread for launching the gui for app block
+
 // TODO: convert to use x11rb to listen for when window launches so i dont have to eat memory like pacman
 fn wait_for_window(window_name: &str) {
     'outerloop: loop {
@@ -24,6 +27,31 @@ fn wait_for_window(window_name: &str) {
         // focus on this after having the mapping/gui set up
     }
 }
+
+fn create_window(window_id: &str) {
+    // unmap original window
+}
+
+fn get_window_id(line: &str) -> &str {
+    const ID_LENGTH: usize = 10;
+
+    return &line[0..ID_LENGTH];
+}
+
+// --> method for having it work for several windows
+// fn wait_for_windows(window_names: Vec<&str>) {
+//     'outerloop: loop {
+//         let windows = get_windows_from_wmctrl();
+
+//         for line in String::from_utf8_lossy(&windows).lines() {
+//             for name in window_names {
+//                 if line.contains(name) {
+//                     //TODO: logic for synchronously leaving this n whatnot
+//                 }
+//             }
+//         }
+//     }
+// }
 
 fn get_windows_from_wmctrl() -> Vec<u8> {
     let output = Command::new("wmctrl")
