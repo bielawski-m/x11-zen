@@ -4,7 +4,7 @@
 //     format!("Hello, {}! You've been greeted from Rust!", name)
 // }
 
-pub fn open_gui(app: tauri::AppHandle, name: &str) {}
+// pub fn open_gui(app: tauri::AppHandle, name: &str) {}
 
 // if window killed and user hasn't pressed button then kill app
 
