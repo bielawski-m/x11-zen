@@ -1,14 +1,16 @@
 use std::sync::{Arc, Mutex};
 use std::vec;
 use std::{process::Command, thread, time::Duration};
+
+use tauri::AppHandle;
 // use x11_zen_lib::open_gui;
 
 // structs
 #[derive(Clone, Debug)]
-pub struct App {
+pub struct UserApp {
     app_id: String,
 }
-impl App {
+impl UserApp {
     pub fn new(wmctrl_line: &str) -> Self {
         const ID_LENGTH: usize = 10;
         let app_id_reference = &wmctrl_line[0..ID_LENGTH];
@@ -45,7 +47,7 @@ impl App {
 
 #[derive(Clone, Debug)]
 pub struct BackgroundListener {
-    opened_windows: Arc<Mutex<Vec<App>>>,
+    opened_windows: Arc<Mutex<Vec<UserApp>>>,
 }
 impl BackgroundListener {
     pub fn new() -> Self {
@@ -54,11 +56,11 @@ impl BackgroundListener {
         }
     }
 
-    pub fn add_window_to_opened(&self, app: App) {
+    pub fn add_window_to_opened(&self, app: UserApp) {
         self.opened_windows.lock().unwrap().push(app);
     }
 
-    pub fn is_window_opened(&self, app: &App) -> bool {
+    pub fn is_window_opened(&self, app: &UserApp) -> bool {
         let is_opened = self
             .opened_windows
             .lock()
@@ -70,7 +72,7 @@ impl BackgroundListener {
 }
 // structs end
 
-pub fn run() {
+pub fn run(app_handle: AppHandle) {
     wait_for_windows(vec!["firefox"]);
 }
 
@@ -83,7 +85,7 @@ fn wait_for_windows(window_names: Vec<&str>) {
         for wmctrl_line in String::from_utf8_lossy(&windows).lines() {
             for window_name in &window_names {
                 if wmctrl_line.contains(window_name) {
-                    let app: App = App::new(wmctrl_line);
+                    let app: UserApp = UserApp::new(wmctrl_line);
                     if !listener.is_window_opened(&app) {
                         listener.add_window_to_opened(app.clone());
                         app_found(listener.clone(), app);
@@ -105,10 +107,14 @@ fn get_windows_from_wmctrl() -> Vec<u8> {
     output.stdout
 }
 
-fn app_found(listener: BackgroundListener, app: App) {
+fn app_found(listener: BackgroundListener, user_app: UserApp) {
+    //TODO: fandangle app_handle from main into here, using this you can launch a tauri webviewwindow which should finally allow me to launch the gui
+    // -> from this, uuid then send back events so that they particularly affect this window? or just like have it return true if the user clicks a button and false if the user exits the app
     let _ = thread::spawn(move || {
-        app.unmap();
-        thread::sleep(Duration::from_millis(2000));
-        app.map()
+        // app.unmap();
+        dbg!(listener)
+        // open_gui("pingas");
+
+        // app.map()
     });
 }
